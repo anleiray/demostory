@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planned
-last_updated: "2026-07-13T10:05:22.964Z"
+last_updated: "2026-07-13T10:26:00.000Z"
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -18,18 +18,18 @@ progress:
 
 **Core Value**: 让领导/客户听过一次就记住 — 把"功能已完成"的 demo 包装成"有故事、有差异化、有远见"的项目汇报材料
 
-**Current Focus**: Phase 1 gap closure 已规划；3/6 plans 完成，下一步执行 01-04
+**Current Focus**: Phase 1 gap closure 执行中；4/6 plans 完成，下一步执行 01-05
 
 ## Current Position
 
-Phase: 01 (terminal-skeleton) — GAP CLOSURE PLANNED
-Plan: 4 of 6
-**Status**: 🟡 Ready to execute 01-04; verification remains gaps_found
+Phase: 01 (terminal-skeleton) — EXECUTING
+Plan: 5 of 6
+**Status**: 🟡 01-04 complete; ready to execute 01-05; verification remains gaps_found
 
 ## Progress
 
 ```
-[█████░░░░░] Phase 1 plans 3/6 complete; 3 gap-closure plans ready
+[███████░░░] Phase 1 plans 4/6 complete; 2 gap-closure plans remain
 ```
 
 - ✅ PROJECT.md
@@ -37,7 +37,7 @@ Plan: 4 of 6
 - ✅ research/ (STACK + FEATURES + ARCHITECTURE + PITFALLS + SUMMARY)
 - ✅ REQUIREMENTS.md (24 v1 reqs)
 - ✅ ROADMAP.md (3 phases)
-- ⚠ Phase 1: 01-01～01-03 已执行；01-04～01-06 已规划并等待 gap-only execution
+- ⚠ Phase 1: 01-01～01-04 已执行；01-05 待执行，01-06 等待真实 Claude UAT
 
 ## Recent Decisions
 
@@ -55,6 +55,7 @@ Plan: 4 of 6
 | Claude 不可用时采用本地验证并保留真实 UAT | 外部服务当前不可用，不应阻塞可静态验证的 skill 产物 | ✓ Confirmed in 01-01 |
 | list/show 严格只读 | 双层指令禁止 Write，slug 清理后才能进入固定项目路径 | ✓ Implemented in 01-02 |
 | 全局安装测试隔离用户 HOME | 安装器测试只写入 `/tmp` 假 HOME，并在覆盖前默认拒绝 | ✓ Implemented in 01-03 |
+| Story I/O 统一进入 no-follow helper | 命令级 Bash 权限仅匹配 bundled Node helper；逐段 lstat、physical containment 与 O_NOFOLLOW 防止 symlink 逃逸 | ✓ Implemented in 01-04 |
 
 ## Pending Todos
 
@@ -63,7 +64,7 @@ Plan: 4 of 6
 ## Blockers / Concerns
 
 - **真实 Claude UAT 待补**: 当前 Claude 外部服务不可用；Phase 1 已完成本地静态、YAML、文件级与隔离安装验证
-- **Claude 权限语法待验证**: 01-04 执行前必须确认 command-scoped helper Bash 规则；禁止退化为 unrestricted Bash
+- **Claude 权限宿主 UAT 待补**: 本机官方文档已确认 `Bash(command:*)` 语法；真实宿主授权行为留给 01-06 验证
 - **Windows 终端兼容**: v1 主目标 macOS/Linux，README 注明
 
 ## Performance Metrics
@@ -73,20 +74,21 @@ Plan: 4 of 6
 | 01 | 01 | 9 min | 3 | 4 |
 | 01 | 02 | 2 min | 3 | 2 |
 | 01 | 03 | 3 min | 3 | 2 |
+| 01 | 04 | 14 min | 3 | 5 |
 
 ## Session Continuity
 
 **Last session**: 2026-07-13
-**Stopped at**: Planned 01-04～01-06 gap closure
+**Stopped at**: Completed 01-04 no-follow story storage; next is 01-05
 **Resume file**: `.planning/phases/01-terminal-skeleton/01-CODEX-HANDOFF.md`
 
 ## Phase Map
 
 | Phase | Goal | Status |
 |---|---|---|
-| 1 | 终端骨架 + LLM 接入 + 对话循环 | 🟡 Gap closure planned (3/6 complete) |
+| 1 | 终端骨架 + LLM 接入 + 对话循环 | 🟡 Gap closure executing (4/6 complete) |
 | 2 | 知识库 + 故事模板 + 四类输出生成器 | ⏳ Blocked on Phase 1 gap closure |
 | 3 | 项目库 + 迭代机制 + 受众切换 | ⏳ Pending Phase 2 |
 
 ---
-*Last updated: 2026-07-13 after planning Phase 1 gap closure*
+*Last updated: 2026-07-13 after completing Plan 01-04*

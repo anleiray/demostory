@@ -10,7 +10,7 @@
 
 **Requirements:** INPUT-01, INPUT-03, STORY-01, STORY-02, STORY-03, STORY-04, LIB-01
 
-**Plans:** 3/6 plans complete
+**Plans:** 4/6 plans complete
 
 Plans:
 **Wave 1**
@@ -27,7 +27,7 @@ Plans:
 
 **Wave 4** *(gap closure; blocked on original Phase 1 execution)*
 
-- [ ] 01-04-PLAN.md — Deterministic no-follow story storage helper + YAML serialization + security regression tests
+- [x] 01-04-PLAN.md — Deterministic no-follow story storage helper + YAML serialization + security regression tests
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -111,4 +111,4 @@ Phase 1 ──▶ Phase 2 ──▶ Phase 3
 - ❌ 不调用本地模型
 
 ---
-*Last updated: 2026-07-13 after lite-mode roadmap creation*
+*Last updated: 2026-07-13 after completing Plan 01-04*
