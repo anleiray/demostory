@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: unknown
-last_updated: "2026-07-13T09:34:40.728Z"
+status: planned
+last_updated: "2026-07-13T10:05:22.964Z"
 progress:
   total_phases: 3
-  completed_phases: 1
-  total_plans: 3
+  completed_phases: 0
+  total_plans: 6
   completed_plans: 3
-  percent: 33
+  percent: 0
 ---
 
 # DemoStory — Project State
@@ -18,18 +18,18 @@ progress:
 
 **Core Value**: 让领导/客户听过一次就记住 — 把"功能已完成"的 demo 包装成"有故事、有差异化、有远见"的项目汇报材料
 
-**Current Focus**: Phase 1 的 3/3 plans 已执行；验证发现安全、安装可靠性、文档和真实宿主 UAT 缺口
+**Current Focus**: Phase 1 gap closure 已规划；3/6 plans 完成，下一步执行 01-04
 
 ## Current Position
 
-Phase: 01 (terminal-skeleton) — COMPLETE
-Plan: 3 of 3
-**Status**: 🟢 All 3 plans complete; local verification passed
+Phase: 01 (terminal-skeleton) — GAP CLOSURE PLANNED
+Plan: 4 of 6
+**Status**: 🟡 Ready to execute 01-04; verification remains gaps_found
 
 ## Progress
 
 ```
-[██░░░░░░░░] Phase 1 plans 3/3 complete; phase verification gaps found
+[█████░░░░░] Phase 1 plans 3/6 complete; 3 gap-closure plans ready
 ```
 
 - ✅ PROJECT.md
@@ -37,7 +37,7 @@ Plan: 3 of 3
 - ✅ research/ (STACK + FEATURES + ARCHITECTURE + PITFALLS + SUMMARY)
 - ✅ REQUIREMENTS.md (24 v1 reqs)
 - ✅ ROADMAP.md (3 phases)
-- ⚠ Phase 1: 01-01、01-02 和 01-03 已执行，01-VERIFICATION.md 状态为 gaps_found
+- ⚠ Phase 1: 01-01～01-03 已执行；01-04～01-06 已规划并等待 gap-only execution
 
 ## Recent Decisions
 
@@ -63,6 +63,7 @@ Plan: 3 of 3
 ## Blockers / Concerns
 
 - **真实 Claude UAT 待补**: 当前 Claude 外部服务不可用；Phase 1 已完成本地静态、YAML、文件级与隔离安装验证
+- **Claude 权限语法待验证**: 01-04 执行前必须确认 command-scoped helper Bash 规则；禁止退化为 unrestricted Bash
 - **Windows 终端兼容**: v1 主目标 macOS/Linux，README 注明
 
 ## Performance Metrics
@@ -76,16 +77,16 @@ Plan: 3 of 3
 ## Session Continuity
 
 **Last session**: 2026-07-13
-**Stopped at**: Completed 01-03-PLAN.md
-**Resume file**: None
+**Stopped at**: Planned 01-04～01-06 gap closure
+**Resume file**: `.planning/phases/01-terminal-skeleton/01-CODEX-HANDOFF.md`
 
 ## Phase Map
 
 | Phase | Goal | Status |
 |---|---|---|
-| 1 | 终端骨架 + LLM 接入 + 对话循环 | 🟠 Gaps found (3/3 plans executed) |
+| 1 | 终端骨架 + LLM 接入 + 对话循环 | 🟡 Gap closure planned (3/6 complete) |
 | 2 | 知识库 + 故事模板 + 四类输出生成器 | ⏳ Blocked on Phase 1 gap closure |
 | 3 | 项目库 + 迭代机制 + 受众切换 | ⏳ Pending Phase 2 |
 
 ---
-*Last updated: 2026-07-13 after completing Plan 01-03*
+*Last updated: 2026-07-13 after planning Phase 1 gap closure*

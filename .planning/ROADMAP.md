@@ -10,7 +10,7 @@
 
 **Requirements:** INPUT-01, INPUT-03, STORY-01, STORY-02, STORY-03, STORY-04, LIB-01
 
-**Plans:** 3/3 plans complete
+**Plans:** 3/6 plans complete
 
 Plans:
 **Wave 1**
@@ -24,6 +24,18 @@ Plans:
 **Wave 3** *(blocked on Wave 2 completion)*
 
 - [x] 01-03-PLAN.md — Global installer script + README + final ROADMAP success criteria verification
+
+**Wave 4** *(gap closure; blocked on original Phase 1 execution)*
+
+- [ ] 01-04-PLAN.md — Deterministic no-follow story storage helper + YAML serialization + security regression tests
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 01-05-PLAN.md — Transactional installer rollback + failure injection tests + README/fixture corrections
+
+**Wave 6** *(human checkpoint; blocked on Waves 4 and 5)*
+
+- [ ] 01-06-PLAN.md — Real Claude Code new/list/show UAT when the external service is available
 
 **Success Criteria:**
 
