@@ -13,9 +13,23 @@ allowed-tools: Read Grep Glob Write
 把 `$ARGUMENTS` 按空白切分，第一个 token 是命令，其余文本是参数。命令集合严格限定为 `new`、`list`、`show`，不要自行枚举或增加其他子命令。
 
 - 第一个 token 是 `new`：把剩余文本作为 `<描述>`，执行第 2 节完整流程。
-- 第一个 token 是 `list`：回复“list 命令将在 Plan 02 落地。当前已生成项目：”，随后使用 Glob 列出 `.demostory/projects/*/story.md`。不要声称已实现尚未落地的摘要或排序功能。
-- 第一个 token 是 `show`：读取第二个 token 作为 `<slug>`。先按第 2.2 节相同规则清理 slug，确认结果不含路径分隔符、`..` 或控制字符，再回复“show 命令将在 Plan 02 落地。请先 Read `.demostory/projects/<slug>/story.md`”，然后使用 Read 展示该文件；若参数缺失，明确要求用户提供 slug。
+- 第一个 token 是 `list`：执行下面的 `Command: list` 工作流。
+- 第一个 token 是 `show`：执行下面的 `Command: show <slug>` 工作流。
 - 其他 token 或空参数：拒绝并回复“未知命令。可用：`new` / `list` / `show <slug>`”。
+
+## Command: list
+
+1. Read `.claude/skills/demostory/references/list-show-spec.md` for the exact output format.
+2. Follow that spec literally.
+3. Do NOT call Write - list is read-only.
+
+## Command: show <slug>
+
+1. Read `.claude/skills/demostory/references/list-show-spec.md` first.
+2. Extract slug from `$ARGUMENTS` (everything after `show `, trimmed).
+3. Sanitize slug: strip `/`, `\`, `..`, NUL, control chars.
+4. Follow the spec's show workflow.
+5. Do NOT call Write - show is read-only.
 
 ## 2. `new <描述>` 工作流
 
