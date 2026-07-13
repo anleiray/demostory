@@ -10,6 +10,13 @@
 
 **Requirements:** INPUT-01, INPUT-03, STORY-01, STORY-02, STORY-03, STORY-04, LIB-01
 
+**Plans:** 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Walking Skeleton: SKILL.md + repo-scan-rules.md + first end-to-end /demostory new run
+- [ ] 01-02-PLAN.md — /demostory list and /demostory show real workflows + list-show-spec reference
+- [ ] 01-03-PLAN.md — Global installer script + README + final ROADMAP success criteria verification
+
 **Success Criteria:**
 1. skill 安装后（双装：全局 `~/.claude/skills/demostory/` + 项目本地 `.claude/skills/demostory/`），用户在任何仓库里打开 Claude Code 都能触发 `/demostory`
 2. `/demostory new <demo 描述>` 触发后，skill 用 Glob 找候选源文件（白名单：`.py` / `.cpp` / `.h` / `.hpp` / `.md` / `.yaml` / `.toml` / `package.json` / `CMakeLists.txt`，排除 `.planning/` / `.git/` / `node_modules/` / `__pycache__/` / `.venv/`），Grep 找技术关键词（ROS/机械臂/抓取/力控 等），取 Top-5 文件作为 prompt 上下文
