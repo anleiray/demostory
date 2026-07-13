@@ -10,7 +10,7 @@
 
 **Requirements:** INPUT-01, INPUT-03, STORY-01, STORY-02, STORY-03, STORY-04, LIB-01
 
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 
 Plans:
 **Wave 1**
@@ -19,7 +19,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — /demostory list and /demostory show real workflows + list-show-spec reference
+- [x] 01-02-PLAN.md — /demostory list and /demostory show real workflows + list-show-spec reference
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
