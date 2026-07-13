@@ -1,7 +1,11 @@
 ---
 name: demostory
 description: "扫描当前代码仓库，提取真实技术细节并生成中文叙事 Markdown。产物包含一句话定位、故事弧和情感钩子，并保存到 .demostory/projects/<slug>/story.md。使用 new 创建项目，使用 list 查看项目，使用 show 读取指定项目。适合把已完成的具身智能 demo 包装成领导或客户能记住的故事。"
-allowed-tools: Read Grep Glob Write
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - "Bash(node ${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs:*)"
 ---
 
 # DemoStory
@@ -20,16 +24,16 @@ allowed-tools: Read Grep Glob Write
 ## Command: list
 
 1. Read `.claude/skills/demostory/references/list-show-spec.md` for the exact output format.
-2. Follow that spec literally.
-3. Do NOT call Write - list is read-only.
+2. 只调用 `node ${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs list` 获取 JSON，再严格按规范格式化。
+3. helper 失败时报告错误，不得调用其他文件系统工具读取故事库。
 
 ## Command: show <slug>
 
 1. Read `.claude/skills/demostory/references/list-show-spec.md` first.
 2. Extract slug from `$ARGUMENTS` (everything after `show `, trimmed).
-3. Sanitize slug: strip `/`, `\`, `..`, NUL, control chars.
-4. Follow the spec's show workflow.
-5. Do NOT call Write - show is read-only.
+3. 严格验证 slug 只包含 Unicode 字母、Unicode 数字、`_` 和 `-`；不匹配就回复 `(slug 无效)`，不得修补后继续。
+4. 只调用 `node ${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs show --slug <slug>`，其中 `<slug>` 已通过上一步的严格字符集验证，不包含任何 shell 元字符。
+5. Follow the spec's show workflow. helper 失败时不得回退到其他文件系统工具。
 
 ## 2. `new <描述>` 工作流
 
@@ -44,12 +48,12 @@ allowed-tools: Read Grep Glob Write
 确定性地生成 slug：
 
 1. 取 `<描述>` 的前 20 个 Unicode 字符，不按字节截断。
-2. 删除 `/`、`\`、NUL 和所有控制字符；反复删除 `..`，直到结果中不再含 `..`。
-3. 只把 ASCII 大写字母转为小写，中文保持原样；把首尾空白删除，并把中间连续空白压成单个 `-`。
+2. 只保留 Unicode 字母、Unicode 数字、`_` 和 `-`；其他字符一律替换为 `-`，连续 `-` 压成一个。
+3. 只把 ASCII 大写字母转为小写，中文保持原样；删除首尾 `-`。
 4. 如果清理后为空，使用 `demo`。
 5. 追加 `-` 和当前 Unix 秒级时间戳。
 
-最终 slug 绝不能包含 `/`、`\`、`..`、NUL 或控制字符，写入路径必须始终位于 `.demostory/projects/` 下。例如：`双机械臂叠衣服-1752355200`。
+最终 slug 必须匹配“Unicode 字母或数字、`_`、`-`”这一严格字符集，因此不能包含 shell 元字符、路径分隔符、`..`、NUL 或控制字符。例如：`双机械臂叠衣服-1752355200`。helper 会再次验证并独立执行物理路径边界检查。
 
 ### 2.3 步骤 3：扫描仓库
 
@@ -73,29 +77,36 @@ allowed-tools: Read Grep Glob Write
 
 禁止使用“赋能”“引领”“重塑”“打造”等假大空套话。情感钩子不能只是抽象口号。
 
-### 2.6 步骤 6：写入 story.md
+### 2.6 步骤 6：通过 helper 写入 story.md
 
-使用 Write 写入 `.demostory/projects/<slug>/story.md`；由 Write 创建缺失的父目录。路径中的 `<slug>` 必须是步骤 2.2 的最终安全结果。
+构造一个 JSON 对象，键名必须且只能是以下五个：
 
-文件从 YAML frontmatter 开始，键名必须且只能是以下四个：
-
-- `demo_name`：双引号包裹的原始描述；把描述中的 `---` 替换为 `——`，并转义双引号和反斜杠，防止 YAML/frontmatter 注入。
-- `created_at`：当前 ISO-8601 时间。
+- `demo_name`：原始描述字符串。
+- `created_at`：当前 ISO-8601 时间字符串。
 - `model_version`：复制当前 Claude 会话身份中的模型名，例如 `claude-opus-4-8`；仅在无法从会话身份确定时才读取 `CLAUDE.md`，不得猜测供应商或切换模型。
-- `source_files`：仅写入入选文件的 `{path, hits}` 列表；不得把文件内容或 snippet 写入 frontmatter。没有入选文件时写 `[]`。
+- `source_files`：仅包含最多 7 个 `{path, hits}` 对象；`hits` 是非负整数，没有入选文件时使用 `[]`。
+- `body`：如信息不足，先写 `## ⚠ 信息不足提示`；随后严格按“一句话定位 → 故事弧 → 情感钩子”的顺序写正文。
 
-frontmatter 结束后，如信息不足，先写 `## ⚠ 信息不足提示`；随后严格按“一句话定位 → 故事弧 → 情感钩子”的顺序写正文。
+JSON 必须用单引号 heredoc 传给 helper。每次生成一个不可预测的高熵分隔符（示意：`DEMOSTORY_JSON_7F3A9C2E`），先逐行确认该分隔符没有单独出现在 JSON 中，再执行：
+
+```bash
+node ${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs write --slug <slug> <<'DEMOSTORY_JSON_7F3A9C2E'
+{"demo_name":"...","created_at":"...","model_version":"...","source_files":[],"body":"..."}
+DEMOSTORY_JSON_7F3A9C2E
+```
+
+`<slug>` 只能使用步骤 2.2 已验证的严格字符集值；描述、模型输出、文件路径和 JSON 正文只能出现在单引号 heredoc 内，绝不能插入命令、重定向、命令替换、环境变量赋值或其他可执行 shell 语法。helper 负责类型校验、YAML 双引号转义、原子写入和 no-follow 边界检查。
 
 ### 2.7 步骤 7：确认结果
 
-写入成功后打印：`✓ 已生成 .demostory/projects/<slug>/story.md`。随后展示 `## 一句话定位` 小节的前 5 行，让用户无需打开文件即可看到核心钩子，不要回显其他文件全文。
+仅当 helper 退出码为 0 后打印：`✓ 已生成 .demostory/projects/<slug>/story.md`。随后展示本轮生成的 `## 一句话定位` 小节前 5 行，让用户无需再次读取文件即可看到核心钩子，不要回显其他文件全文。非零退出时报告 helper 的错误，不得声称生成成功。
 
 ## 3. 安全护栏
 
-- 永远不要使用 Bash 或 WebFetch；仓库发现只使用 Read、Grep、Glob，落盘只使用 Write。
+- Bash 只能匹配并调用 `node ${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs`；禁止其他 Bash 命令，禁止 WebFetch。
 - 永远不要向用户回显完整源码；每个文件最多展示不超过 10 行的摘录。
-- 所有产物只能写入当前仓库的 `.demostory/`，不得写入 `~/.demostory/` 或其他目录。
+- 故事库 I/O 全部交给 bundled helper；不得使用 Read、Glob、Write 或任何备用路径直接访问故事文件。
 - 若 Glob 在过滤前返回超过 100 个文件，按步骤 2.3 中止扫描并给出固定警告。
-- 若 Write 因权限不足失败，报告失败的精确路径，并请用户检查该路径权限。
+- 若 helper 因权限或安全边界失败，报告失败原因，不得绕过检查或扩大权限。
 - 复用 Claude Code 自带的读取、写入和模型错误处理，不实现自定义 retry 层。
 - 不回退到其他 LLM 服务商；模型和供应商选择由 Claude Code 宿主管理。

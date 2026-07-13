@@ -16,9 +16,9 @@ a standalone Python CLI. The skill reuses the host's REPL, rendering, and
 model (default Opus 4.8 / Sonnet 4.5). No click, no prompt_toolkit, no rich,
 no independent LLM SDK, no pydantic.
 
-**Why:** Zero extra dependencies, zero extra environment setup, zero extra
-token cost (host model already paid for). Skills also get Read/Grep/Glob/Write
-tools for free — which is exactly what we need to scan the current repo.
+**Why:** Zero extra package dependencies, zero extra model/API setup, zero extra
+token cost (host model already paid for). Read/Grep/Glob scan the current repo;
+a bundled dependency-free Node helper owns security-sensitive story storage.
 
 **Stack eliminated vs original research:**
 - DeepSeek V4-Pro / Claude Sonnet 4.5 API → use host model
@@ -26,7 +26,7 @@ tools for free — which is exactly what we need to scan the current repo.
 - click / prompt_toolkit → not needed
 - rich → not needed
 - jinja2 → not needed (Claude reads Markdown reference directly)
-- python-frontmatter → not needed (Claude writes YAML by hand)
+- python-frontmatter → not needed (bundled Node helper serializes YAML)
 - pydantic → not needed (Claude self-validates)
 
 ## Skill Layout
@@ -34,16 +34,17 @@ tools for free — which is exactly what we need to scan the current repo.
 ```
 ~/.claude/skills/demostory/        # global install (D-03)
 ├── SKILL.md                        # entry point — frontmatter + dispatch logic
-└── references/                     # reference files loaded by Claude when needed
-    └── (empty in Phase 1; Phase 2 adds KB)
+├── references/                     # reference files loaded by Claude when needed
+└── scripts/demostory-fs.mjs        # no-follow story storage boundary
 
 # project-local override (optional, same layout)
 .claude/skills/demostory/
 ```
 
 The `SKILL.md` body is the orchestrator: it parses the user's first argument
-(`new` / `list` / `show`) and dispatches to inline instructions. No shell
-script, no Python — Markdown all the way down.
+(`new` / `list` / `show`) and dispatches to inline instructions. D-01/D-02
+remain unchanged: Claude Code is the host and no independent LLM API or Python
+package is introduced.
 
 ## Required Frontmatter (per Claude Code skill spec)
 
@@ -51,13 +52,21 @@ script, no Python — Markdown all the way down.
 ---
 name: demostory
 description: ...
-allowed-tools: Read, Grep, Glob, Write   # MINIMUM — no Bash, no WebFetch in v1
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - "Bash(node ${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs:*)"
 ---
 ```
 
-**Hard rule (security):** `allowed-tools` is locked to `Read Grep Glob Write`.
-Bash and WebFetch are intentionally NOT granted in Phase 1. We do not execute
-anything; we only read repo files and write Markdown to `.demostory/`.
+**Superseded security decision (2026-07-13):** The earlier “Markdown all the
+way down / no Bash” decision is false for filesystem isolation: prompt-only
+Read/Write paths can follow symlinks. It is replaced by one narrow exception.
+The skill may invoke only the bundled helper through the command-scoped rule
+`Bash(node ${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs:*)`. General Bash,
+Write, and WebFetch remain unavailable. If Claude Code cannot enforce that
+rule, execution fails closed; permissions must never be broadened.
 
 ## Output Layout
 
@@ -117,7 +126,7 @@ The thinnest end-to-end working slice:
 1. Skill activates (Claude reads SKILL.md)
 2. Glob + Grep scans repo per locked rules
 3. Claude composes story using repo context + host model
-4. Writes `.demostory/projects/<slug>/story.md` with frontmatter
+4. Sends JSON to the bundled helper, which writes the story with no-follow checks
 5. Echoes "✓ 生成完成" + first 5 lines of story in conversation
 
 **Out of skeleton scope (later plans):**
@@ -130,9 +139,9 @@ The thinnest end-to-end working slice:
 
 | Threat | Mitigation |
 |--------|-----------|
-| Path traversal via slug | Sanitize to `[a-z0-9-_]` + timestamp suffix |
-| Frontmatter injection (`---` in user input) | Quote/escape YAML special chars in `demo_name` field |
-| Over-broad tool access | `allowed-tools: Read Grep Glob Write` (no Bash, no WebFetch) |
+| Path traversal or symlink escape | Strict slug alphabet + component `lstat` + physical containment + `O_NOFOLLOW` |
+| Frontmatter injection (`---` or hostile file name) | Helper emits every string with JSON-compatible YAML double quotes |
+| Over-broad tool access | One command-scoped helper rule; no general Bash, Write, or WebFetch |
 | Info disclosure (file contents echoed) | Cap context at 5 source + 2 config files |
 | Glob/Grep DoS | Hard cap on file count + exclude noisy dirs |
 
@@ -143,5 +152,5 @@ Phase 1 done when:
 - [x] `/demostory new <描述>` produces `story.md` end-to-end
 - [x] Frontmatter contains `demo_name`, `created_at`, `model_version`, `source_files`
 - [x] Repo scan obeys D-09/D-10/D-11/D-12 caps
-- [x] `allowed-tools` restricted to read-only + Write
+- [x] `allowed-tools` restricted to repository scan tools + one bundled helper command
 - [x] Slug sanitizer prevents path traversal
