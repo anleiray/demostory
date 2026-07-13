@@ -90,18 +90,6 @@ async function rejectSymlinkComponents(absolutePath, { allowMissingTail = false 
 
 async function findRepositoryRoot() {
   const cwd = process.cwd();
-  const logicalCwd = process.env.PWD ? path.resolve(process.env.PWD) : cwd;
-  try {
-    if ((await realpath(logicalCwd)) === cwd) {
-      await rejectSymlinkComponents(logicalCwd);
-    } else {
-      await rejectSymlinkComponents(cwd);
-    }
-  } catch (error) {
-    if (error instanceof CliError) throw error;
-    await rejectSymlinkComponents(cwd);
-  }
-
   let current = cwd;
   while (true) {
     const marker = path.join(current, '.git');
@@ -110,8 +98,13 @@ async function findRepositoryRoot() {
       if (stat.isSymbolicLink() || (!stat.isDirectory() && !stat.isFile())) {
         fail('unsafe repository marker: .git must be a regular file or directory', EXIT.UNSAFE_PATH);
       }
-      await rejectSymlinkComponents(current);
-      return realpath(current);
+      const physicalRoot = await realpath(current);
+      const relativeCwd = path.relative(physicalRoot, cwd);
+      if (relativeCwd === '..' || relativeCwd.startsWith(`..${path.sep}`)) {
+        fail('unsafe workspace: current directory is outside the repository root', EXIT.UNSAFE_PATH);
+      }
+      await rejectSymlinkComponents(cwd);
+      return physicalRoot;
     }
     const parent = path.dirname(current);
     if (parent === current) {
@@ -180,6 +173,7 @@ async function storageContext({ create = false } = {}) {
   if (create) {
     await ensureDirectoryNoFollow(storageRoot, repoRoot);
   } else {
+    await rejectSymlinkComponents(storageRoot, { allowMissingTail: true });
     const stat = await lstatOrNull(storageRoot);
     if (!stat) return { repoRoot, storageRoot, exists: false };
     await rejectSymlinkComponents(storageRoot);
