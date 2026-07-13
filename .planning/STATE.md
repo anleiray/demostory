@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-07-13T09:26:57.833Z"
+last_updated: "2026-07-13T09:34:40.728Z"
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
-  percent: 67
+  completed_plans: 3
+  percent: 33
 ---
 
 # DemoStory — Project State
@@ -18,18 +18,18 @@ progress:
 
 **Core Value**: 让领导/客户听过一次就记住 — 把"功能已完成"的 demo 包装成"有故事、有差异化、有远见"的项目汇报材料
 
-**Current Focus**: Phase 1 — 终端骨架 + LLM 接入 + 对话循环（验证主链路）
+**Current Focus**: Phase 1 实现已完成，等待真实 Claude 宿主 UAT 或进入 Phase 2
 
 ## Current Position
 
-Phase: 01 (terminal-skeleton) — EXECUTING
+Phase: 01 (terminal-skeleton) — COMPLETE
 Plan: 3 of 3
-**Status**: 🟡 Plans 01-01 and 01-02 complete; ready to execute Plan 01-03
+**Status**: 🟢 All 3 plans complete; local verification passed
 
 ## Progress
 
 ```
-[███████░░░] 67%  (2/3 plans complete)
+[███░░░░░░░] 33%  (1/3 phases complete; 3/3 planned Phase 1 plans complete)
 ```
 
 - ✅ PROJECT.md
@@ -37,7 +37,7 @@ Plan: 3 of 3
 - ✅ research/ (STACK + FEATURES + ARCHITECTURE + PITFALLS + SUMMARY)
 - ✅ REQUIREMENTS.md (24 v1 reqs)
 - ✅ ROADMAP.md (3 phases)
-- 🟡 Phase 1: 01-01 and 01-02 complete; 01-03 pending
+- ✅ Phase 1: 01-01、01-02 和 01-03 全部完成
 
 ## Recent Decisions
 
@@ -54,6 +54,7 @@ Plan: 3 of 3
 | DemoStory 作为项目本地 Claude Code skill | 复用宿主模型与 Read/Grep/Glob/Write，不引入独立运行时 | ✓ Implemented in 01-01 |
 | Claude 不可用时采用本地验证并保留真实 UAT | 外部服务当前不可用，不应阻塞可静态验证的 skill 产物 | ✓ Confirmed in 01-01 |
 | list/show 严格只读 | 双层指令禁止 Write，slug 清理后才能进入固定项目路径 | ✓ Implemented in 01-02 |
+| 全局安装测试隔离用户 HOME | 安装器测试只写入 `/tmp` 假 HOME，并在覆盖前默认拒绝 | ✓ Implemented in 01-03 |
 
 ## Pending Todos
 
@@ -61,7 +62,7 @@ Plan: 3 of 3
 
 ## Blockers / Concerns
 
-- **真实 Claude UAT 待补**: 当前 Claude 外部服务不可用；01-01/01-02 已完成本地静态、YAML 与文件级验证
+- **真实 Claude UAT 待补**: 当前 Claude 外部服务不可用；Phase 1 已完成本地静态、YAML、文件级与隔离安装验证
 - **Windows 终端兼容**: v1 主目标 macOS/Linux，README 注明
 
 ## Performance Metrics
@@ -70,20 +71,21 @@ Plan: 3 of 3
 |---|---|---:|---:|---:|
 | 01 | 01 | 9 min | 3 | 4 |
 | 01 | 02 | 2 min | 3 | 2 |
+| 01 | 03 | 3 min | 3 | 2 |
 
 ## Session Continuity
 
 **Last session**: 2026-07-13
-**Stopped at**: Completed 01-02-PLAN.md
+**Stopped at**: Completed 01-03-PLAN.md
 **Resume file**: None
 
 ## Phase Map
 
 | Phase | Goal | Status |
 |---|---|---|
-| 1 | 终端骨架 + LLM 接入 + 对话循环 | 🟡 In progress (2/3 plans) |
-| 2 | 知识库 + 故事模板 + 四类输出生成器 | ⏳ Pending Phase 1 |
+| 1 | 终端骨架 + LLM 接入 + 对话循环 | 🟢 Complete (3/3 plans; host UAT pending) |
+| 2 | 知识库 + 故事模板 + 四类输出生成器 | ⏳ Ready after Phase 1 local completion |
 | 3 | 项目库 + 迭代机制 + 受众切换 | ⏳ Pending Phase 2 |
 
 ---
-*Last updated: 2026-07-13 after completing Plan 01-02*
+*Last updated: 2026-07-13 after completing Plan 01-03*
