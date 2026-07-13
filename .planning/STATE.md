@@ -18,18 +18,18 @@ progress:
 
 **Core Value**: 让领导/客户听过一次就记住 — 把"功能已完成"的 demo 包装成"有故事、有差异化、有远见"的项目汇报材料
 
-**Current Focus**: Phase 1 gap closure 执行中；4/6 plans 完成，下一步执行 01-05
+**Current Focus**: Phase 1 自动 gap 修复完成；5/6 plans 完成，01-06 等待真实 Claude Code UAT
 
 ## Current Position
 
 Phase: 01 (terminal-skeleton) — EXECUTING
-Plan: 5 of 6
-**Status**: 🟡 01-04 complete; ready to execute 01-05; verification remains gaps_found
+Plan: 6 of 6
+**Status**: 🟡 01-04/01-05 complete; 01-06 blocked on Claude service availability
 
 ## Progress
 
 ```
-[███████░░░] Phase 1 plans 4/6 complete; 2 gap-closure plans remain
+[████████░░] Phase 1 plans 5/6 complete; real Claude Code UAT remains
 ```
 
 - ✅ PROJECT.md
@@ -37,7 +37,7 @@ Plan: 5 of 6
 - ✅ research/ (STACK + FEATURES + ARCHITECTURE + PITFALLS + SUMMARY)
 - ✅ REQUIREMENTS.md (24 v1 reqs)
 - ✅ ROADMAP.md (3 phases)
-- ⚠ Phase 1: 01-01～01-04 已执行；01-05 待执行，01-06 等待真实 Claude UAT
+- ⚠ Phase 1: 01-01～01-05 已执行；01-06 等待真实 Claude Code UAT
 
 ## Recent Decisions
 
@@ -79,14 +79,14 @@ Plan: 5 of 6
 ## Session Continuity
 
 **Last session**: 2026-07-13
-**Stopped at**: Completed 01-04 no-follow story storage; next is 01-05
+**Stopped at**: Completed 01-05 transactional installer/docs; next is 01-06 human UAT
 **Resume file**: `.planning/phases/01-terminal-skeleton/01-CODEX-HANDOFF.md`
 
 ## Phase Map
 
 | Phase | Goal | Status |
 |---|---|---|
-| 1 | 终端骨架 + LLM 接入 + 对话循环 | 🟡 Gap closure executing (4/6 complete) |
+| 1 | 终端骨架 + LLM 接入 + 对话循环 | 🟡 Automated gaps fixed (5/6); host UAT pending |
 | 2 | 知识库 + 故事模板 + 四类输出生成器 | ⏳ Blocked on Phase 1 gap closure |
 | 3 | 项目库 + 迭代机制 + 受众切换 | ⏳ Pending Phase 2 |
 

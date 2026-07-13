@@ -10,7 +10,7 @@
 
 **Requirements:** INPUT-01, INPUT-03, STORY-01, STORY-02, STORY-03, STORY-04, LIB-01
 
-**Plans:** 4/6 plans complete
+**Plans:** 5/6 plans executed
 
 Plans:
 **Wave 1**
@@ -31,7 +31,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 01-05-PLAN.md — Transactional installer rollback + failure injection tests + README/fixture corrections
+- [x] 01-05-PLAN.md — Transactional installer rollback + failure injection tests + README/fixture corrections
 
 **Wave 6** *(human checkpoint; blocked on Waves 4 and 5)*
 
