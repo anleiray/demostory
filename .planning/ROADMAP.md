@@ -13,11 +13,20 @@
 **Plans:** 3 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 01-01-PLAN.md — Walking Skeleton: SKILL.md + repo-scan-rules.md + first end-to-end /demostory new run
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 01-02-PLAN.md — /demostory list and /demostory show real workflows + list-show-spec reference
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 01-03-PLAN.md — Global installer script + README + final ROADMAP success criteria verification
 
 **Success Criteria:**
+
 1. skill 安装后（双装：全局 `~/.claude/skills/demostory/` + 项目本地 `.claude/skills/demostory/`），用户在任何仓库里打开 Claude Code 都能触发 `/demostory`
 2. `/demostory new <demo 描述>` 触发后，skill 用 Glob 找候选源文件（白名单：`.py` / `.cpp` / `.h` / `.hpp` / `.md` / `.yaml` / `.toml` / `package.json` / `CMakeLists.txt`，排除 `.planning/` / `.git/` / `node_modules/` / `__pycache__/` / `.venv/`），Grep 找技术关键词（ROS/机械臂/抓取/力控 等），取 Top-5 文件作为 prompt 上下文
 3. Claude 基于这些上下文产出 `.demostory/projects/<slug>/story.md`，含 YAML frontmatter（demo_name / created_at / model_version / source_files 列表）+ 三段 Markdown
@@ -37,6 +46,7 @@ Plans:
 **Requirements:** INPUT-02, DECK-01, DECK-02, DECK-03, COMPETE-01, COMPETE-02, COMPETE-03, QA-01, QA-02, QA-03, KB-01, KB-02, KB-03, STORY-04 (强化)
 
 **Success Criteria:**
+
 1. 同一份 `/demostory new` 触发后，skill 同时产出 4 个 Markdown：`ppt-outline.md` / `competition.md` / `qa-leadership.md` / `qa-customer.md`，与 `story.md` 一起落在 `projects/<slug>/` 下
 2. skill 内置 reference 文件：≥3 个具身智能 demo 类型模板（叠衣服类、倒水类、装配类），每类有专属叙事骨架；≥30 条具身智能术语词典；≥2 类客户画像
 3. 竞品对比部分基于内置 reference + 用户粘贴链接，产出结构化表格
@@ -57,6 +67,7 @@ Plans:
 **Requirements:** LIB-02, LIB-03, INPUT-03 (强化)
 
 **Success Criteria:**
+
 1. 同一 demo 可基于上一次生成结果，标注改动指令（"Q&A 再尖锐一些"/"叙事更聚焦工业客户"），产出 v2
 2. `demostory list` 列出所有项目 + 版本号
 3. `demostory diff <project> v1 v2` 输出两版差异（基于统一 diff）
