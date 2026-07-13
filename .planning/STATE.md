@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-07-13T08:25:13.770Z"
+last_updated: "2026-07-13T09:20:02.619Z"
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 33
 ---
 
 # DemoStory — Project State
@@ -22,14 +22,14 @@ progress:
 
 ## Current Position
 
-**Phase**: 1 of 3
-**Plan**: 0 of TBD (Phase 1 尚未 plan)
-**Status**: 🟡 Ready to plan Phase 1
+Phase: 01 (terminal-skeleton) — EXECUTING
+Plan: 2 of 3
+**Status**: 🟡 Plan 01-01 complete; ready to execute Plan 01-02
 
 ## Progress
 
 ```
-[████░░░░░░] ~35%  (planning done, execution not started)
+[███░░░░░░░] 33%  (1/3 plans complete)
 ```
 
 - ✅ PROJECT.md
@@ -37,7 +37,7 @@ progress:
 - ✅ research/ (STACK + FEATURES + ARCHITECTURE + PITFALLS + SUMMARY)
 - ✅ REQUIREMENTS.md (24 v1 reqs)
 - ✅ ROADMAP.md (3 phases)
-- ⏳ Phase 1: plan → execute → verify
+- 🟡 Phase 1: 01-01 complete; 01-02 and 01-03 pending
 
 ## Recent Decisions
 
@@ -51,6 +51,8 @@ progress:
 | 项目库 + 迭代机制 | 同一 demo 可多次生成不同版本 | ✓ Confirmed |
 | 3 phases 粗粒度（Coarse） | 适合 MVP 垂直切片 | ✓ Confirmed |
 | Lite-mode research（1 stack agent + 主流程派生） | 控制 token 消耗，保留关键 stack 信息 | ✓ Confirmed |
+| DemoStory 作为项目本地 Claude Code skill | 复用宿主模型与 Read/Grep/Glob/Write，不引入独立运行时 | ✓ Implemented in 01-01 |
+| Claude 不可用时采用本地验证并保留真实 UAT | 外部服务当前不可用，不应阻塞可静态验证的 skill 产物 | ✓ Confirmed in 01-01 |
 
 ## Pending Todos
 
@@ -58,23 +60,28 @@ progress:
 
 ## Blockers / Concerns
 
-- **DeepSeek 端点稳定性**: 长流式会话下需要 Phase 1 实跑验证
-- **Claude Opus 4.8 gating**: 当前默认走 Sonnet 4.5，待 Opus 解锁后可升级 --premium
+- **真实 Claude UAT 待补**: 当前 Claude 外部服务不可用；01-01 已完成本地静态、YAML 与文件级验证
 - **Windows 终端兼容**: v1 主目标 macOS/Linux，README 注明
+
+## Performance Metrics
+
+| Phase | Plan | Duration | Tasks | Files |
+|---|---|---:|---:|---:|
+| 01 | 01 | 9 min | 3 | 4 |
 
 ## Session Continuity
 
 **Last session**: 2026-07-13
-**Stopped at**: Lite-mode project initialization complete. Ready for Phase 1 planning.
-**Resume file**: 无（无需 checkpoint，可直接 `/gsd:plan-phase 1`）
+**Stopped at**: Completed 01-01-PLAN.md
+**Resume file**: None
 
 ## Phase Map
 
 | Phase | Goal | Status |
 |---|---|---|
-| 1 | 终端骨架 + LLM 接入 + 对话循环 | 🟡 Ready to plan |
+| 1 | 终端骨架 + LLM 接入 + 对话循环 | 🟡 In progress (1/3 plans) |
 | 2 | 知识库 + 故事模板 + 四类输出生成器 | ⏳ Pending Phase 1 |
 | 3 | 项目库 + 迭代机制 + 受众切换 | ⏳ Pending Phase 2 |
 
 ---
-*Last updated: 2026-07-13 after lite-mode initialization*
+*Last updated: 2026-07-13 after completing Plan 01-01*

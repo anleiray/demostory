@@ -10,12 +10,12 @@
 
 **Requirements:** INPUT-01, INPUT-03, STORY-01, STORY-02, STORY-03, STORY-04, LIB-01
 
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Walking Skeleton: SKILL.md + repo-scan-rules.md + first end-to-end /demostory new run
+- [x] 01-01-PLAN.md — Walking Skeleton: SKILL.md + repo-scan-rules.md + first end-to-end /demostory new run
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
