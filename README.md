@@ -14,15 +14,18 @@ bash scripts/install-demostory-skill.sh
 
 安装完成后重启 Claude Code。skill 会复制到 `~/.claude/skills/demostory/`，因此不限于 DemoStory 源码仓库，在任意仓库中都可使用。重复执行时，安装器会在覆盖前询问。
 
+覆盖安装采用事务式流程：安装器先在 `~/.claude/skills/` 下暂存并校验完整 skill（入口、两份 reference 和 bundled helper），再把旧版本重命名为备份并原子替换；替换失败会自动恢复旧版本。覆盖提示默认为 No，并显示精确目标路径。
+
 ### 选项 B：项目本地安装
 
-将 skill 复制到目标仓库的 `.claude/skills/` 目录：
+在 **DemoStory 源码仓库根目录**执行下面两条命令；`/path/to/target-repo` 必须替换成要安装 skill 的目标仓库绝对路径：
 
 ```bash
-cp -r .claude/skills/demostory .claude/skills/
+mkdir -p /path/to/target-repo/.claude/skills
+cp -R .claude/skills/demostory /path/to/target-repo/.claude/skills/
 ```
 
-本仓库已包含项目本地 skill，无需再复制。项目本地方式适合测试 skill 修改或覆盖全局版本；复制到其他仓库时，请把命令前一个路径换成 DemoStory skill 的实际源路径。入口文件见 [SKILL.md](.claude/skills/demostory/SKILL.md)。
+本仓库已包含项目本地 skill，无需再复制。项目本地方式适合测试 skill 修改或覆盖全局版本。完成复制后，应在**目标仓库根目录**启动或重启 Claude Code。入口文件见 [SKILL.md](.claude/skills/demostory/SKILL.md)。
 
 ## 命令
 
@@ -40,7 +43,9 @@ cp -r .claude/skills/demostory .claude/skills/
 
 ## 工作原理
 
-DemoStory 运行在 Claude Code 中，复用宿主当前选择的模型（例如 Opus 4.8 或 Sonnet 4.5），不需要独立 API key。它用 Read、Grep 和 Glob 在白名单扩展名内扫描当前仓库，排除 `.git/`、`node_modules/` 等噪声目录，再生成“一句话定位、故事弧、情感钩子”三段中文 Markdown。结果与 YAML frontmatter 一起保存到 `.demostory/projects/<slug>/story.md`。
+DemoStory 运行在 Claude Code 中，复用宿主当前选择的模型（例如 Opus 4.8 或 Sonnet 4.5），不需要独立 API key。它用 Read、Grep 和 Glob 在白名单扩展名内扫描当前仓库，排除 `.git/`、`node_modules/` 等噪声目录，再生成“一句话定位、故事弧、情感钩子”三段中文 Markdown。
+
+故事的 write/list/show 不直接使用通用文件写入能力，而是统一调用 skill 自带的 Node helper：`${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs`。运行环境必须提供 Node.js，skill frontmatter 也必须保留 helper-scoped 权限 `Bash(node ${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs:*)`；不要扩大为通用 Bash。helper 负责 no-follow 路径检查、YAML 序列化和原子写入，结果保存到当前仓库的 `.demostory/projects/<slug>/story.md`。
 
 ## frontmatter Schema
 
@@ -50,12 +55,14 @@ demo_name: "双机械臂协同叠衣服"
 created_at: "2026-07-13T09:00:00Z"
 model_version: "claude-opus-4-8"
 source_files:
-  - path: src/foo.py
+  - path: "src/foo.py"
     hits: 7
 ---
 ```
 
 `source_files` 只记录入选文件路径和关键词命中数，不保存源码片段。
+
+仓库中的 [`tests/fixtures/story-offline.md`](tests/fixtures/story-offline.md) 只是离线 schema fixture，使用 `model_version: "offline-fixture"`。它不是一次真实 Claude Code 生成记录，不能证明宿主模型身份，也不能替代 `/demostory new/list/show` 端到端 UAT。
 
 ## 已知限制
 
@@ -74,5 +81,6 @@ source_files:
 ## 故障排查
 
 - 提示“未找到项目”：先运行 `/demostory list` 检查 slug，再执行 `show`。
-- 提示“repo too large”：将构建产物或大型依赖目录加入 `.gitignore`，然后重试。
+- 提示“repo too large”：缩小当前仓库，或编辑实际安装版本中的 `references/repo-scan-rules.md`，把大型目录加入“排除目录”后重试。
+  固定扫描规则不会读取 `.gitignore`。
 - Skill 没有触发：更新到支持 skills 的 Claude Code 版本并重启；确认 `.claude/skills/demostory/SKILL.md` 存在，且 frontmatter 是有效 YAML。
