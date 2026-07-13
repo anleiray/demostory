@@ -6,6 +6,26 @@
 
 ---
 
+> ⚠️ **SUPERSEDED (2026-07-13):** Phase 1 discuss-phase 决定 DemoStory 是 Claude Code skill，不再是独立 Python CLI 工具。本文档的栈选型（DeepSeek V4-Pro / anthropic SDK / click / prompt_toolkit / rich / Jinja2 / frontmatter / pydantic）整体不适用。
+>
+> **新形态下不再需要：**
+> - LLM 选型（DeepSeek / Claude）—— 复用 Claude Code 宿主模型（Opus 4.8）
+> - CLI 框架（click / prompt_toolkit）—— Claude Code 自带 REPL
+> - 终端美化（rich）—— Claude Code 自带渲染
+> - Prompt 模板引擎（Jinja2）—— Claude 直接读 Markdown reference 文件
+> - Frontmatter 库（python-frontmatter）—— Claude 自己读写 YAML
+> - 数据校验（pydantic）—— Claude 自己保证 schema
+>
+> **仍有效的部分：**
+> - "避免假大空"的 prompt 工程策略（参见 PITFALLS.md P1）
+> - 输入过简的处理思路（参见 PITFALLS.md P2）
+>
+> 替代栈信息见 `.planning/phases/01-terminal-skeleton/01-CONTEXT.md` decisions D-01 ~ D-16。
+>
+> 以下为历史 archive 内容。
+>
+> ---
+
 ## 1. LLM API 选型
 
 **推荐:DeepSeek V4 系列 (主) + Claude Sonnet 4.5 (备/高质量路径)** — confidence: HIGH

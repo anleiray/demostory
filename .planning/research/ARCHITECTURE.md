@@ -1,6 +1,10 @@
 # DemoStory — Architecture
 
-## 组件边界
+> ⚠️ **SUPERSEDED (2026-07-13):** Phase 1 决定 DemoStory 是 Claude Code skill，不再有独立的 CLI Layer / Orchestrator / Generator / LLM Client。下游架构见 `.planning/phases/01-terminal-skeleton/01-CONTEXT.md`。
+>
+> 仍有效的部分：项目目录布局 `projects/<slug>/iterations/<iter_id>/` 的概念（Phase 3 落地时再细化）。
+
+## 组件边界（archive）
 
 ```
 ┌─────────────────────────────────────────────────┐

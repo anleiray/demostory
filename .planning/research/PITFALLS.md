@@ -1,5 +1,7 @@
 # DemoStory — Pitfalls Research
 
+> ⚠️ **部分适用 (2026-07-13):** Phase 1 决定 DemoStory 是 Claude Code skill，pitfalls 中 P1/P2/P3/P4/P5 仍然适用（避免假大空、输入过简、模型质量、知识库冷启动、版本膨胀）。P6（终端 ANSI 兼容）不适用，复用 Claude Code 渲染。
+
 ## P1. "假大空"输出（最高危）
 
 **症状**: LLM 直接生成"赋能千行百业、引领智能化未来"等套话，无具身智能领域感。
