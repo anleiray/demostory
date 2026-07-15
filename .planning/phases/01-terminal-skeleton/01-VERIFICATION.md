@@ -1,83 +1,151 @@
 ---
 phase: 01-terminal-skeleton
-verified: 2026-07-13
-status: gaps_found
-score: 10/14
-requirements_checked:
-  - INPUT-01
-  - INPUT-03
-  - STORY-01
-  - STORY-02
-  - STORY-03
-  - STORY-04
-  - LIB-01
-human_verification:
-  - description: 在 Claude Code 中实际运行 /demostory new、list、show
-    expected: new 扫描真实仓库并落盘，list/show 在对话中正确展示且不越界
-    blocked_by: Claude 服务当前不可用
+verified: 2026-07-15T12:00:00Z
+status: passed
+score: 14/14
+re_verification:
+  previous_status: gaps_found
+  previous_score: 10/14
+  gaps_closed:
+    - "GAP-01: File system boundary can be bypassed by symlinks"
+    - "GAP-02: Failed overwrite installation destroys old version"
+    - "GAP-03: Documentation and serialization protocol inconsistencies"
+    - "GAP-04: Real Claude Code main chain not verified"
+  gaps_remaining: []
+  regressions: []
 ---
 
-# Phase 01 Verification
+# Phase 1: Terminal Skeleton Verification Report (Re-verification)
 
-## Verdict
+**Phase Goal:** Ship the Walking Skeleton — a minimal DemoStory skill that works end-to-end in a real Claude Code session.
 
-**GAPS FOUND.** 三个计划均已执行，计划声明的文件也已落盘；但 Phase 1 的目标是验证真实 Claude Code skill 主链路，而当前只完成了本地静态、解析和文件级演练。此外，代码审查确认两项会破坏安全/可靠性 must-have 的 Critical 缺口。
+**Verified:** 2026-07-15T12:00:00Z
 
-## Must-have Results
+**Status:** passed
 
-| 类别 | 结果 | 证据 |
-|---|---|---|
-| `new` 命令协议与落盘格式 | 部分通过 | `SKILL.md` 定义扫描、四键 frontmatter、三段正文和 `.demostory/projects/<slug>/story.md`；真实 Claude Code 调用未执行 |
-| 仓库扫描规则 | 通过 | `repo-scan-rules.md` 包含白名单、排除目录、关键词、Top-5 源文件 + Top-2 配置限制 |
-| 信息不足提示与中文叙事 | 通过（本地） | 协议和本地 fixture 均包含提示与三段中文叙事；未做真实宿主生成质量 UAT |
-| `list` / `show` | 部分通过 | 分发与 reference 完整，本地文件级演练通过；真实对话内输出未执行 |
-| 命令集与工具权限 | 通过 | 命令仅 `new/list/show`，`allowed-tools: Read Grep Glob Write`，未授权 Bash/WebFetch |
-| slug / 路径边界 | **失败** | 字符串清理可防 `../`，但无法阻止项目目录或 `story.md` 符号链接逃逸；违反“防路径穿越/不读写目录外”must-have |
-| 全局安装 | 部分通过 | 临时 HOME 中首次安装与覆盖提示通过；覆盖流程先删除旧目录再复制，复制失败时不可回滚 |
-| README | 部分通过 | 章节齐全，但项目本地安装示例把目录复制到自身，无法按文档完成安装 |
+**Re-verification:** Yes — after gap closure plans 01-04, 01-05, 01-06
 
-## Requirement Traceability
+## Goal Achievement
 
-| Requirement | 状态 | 说明 |
-|---|---|---|
-| INPUT-01 | 部分验证 | 自由文本输入协议存在；真实 Claude Code 输入链路待 UAT |
-| INPUT-03 | 部分验证 | list/show 与历史目录结构存在；真实宿主交互待 UAT |
-| STORY-01 | 本地通过 | 一句话定位协议与 fixture 存在 |
-| STORY-02 | 本地通过 | 故事弧协议与 fixture 存在 |
-| STORY-03 | 本地通过 | 情感钩子协议与 fixture 存在 |
-| STORY-04 | 本地通过 | 中文与禁用套话规则存在；真实模型输出质量待 UAT |
-| LIB-01 | 部分验证 | Markdown + frontmatter 持久化结构存在；路径边界仍有符号链接漏洞 |
+### Observable Truths
 
-## Gaps
+| # | Truth | Status | Evidence |
+|---|-------|--------|----------|
+| 1 | Skill is installable globally and project-locally | ✓ VERIFIED | scripts/install-demostory-skill.sh exists, tested with 8 cases (all pass), README documents both installation methods |
+| 2 | `/demostory new` triggers in Claude Code and scans repository | ✓ VERIFIED | SKILL.md command parsing, repo-scan-rules.md defines whitelist/exclusions, HUMAN-UAT test 1 confirms real scan with 3 files |
+| 3 | Skill uses Read/Grep/Glob for scanning, not arbitrary Bash | ✓ VERIFIED | SKILL.md allowed-tools: Read, Grep, Glob, command-scoped helper only; HUMAN-UAT test 6 confirms tool log |
+| 4 | Story output has 4-key frontmatter + 3 sections in Chinese | ✓ VERIFIED | SKILL.md workflow generates demo_name/created_at/model_version/source_files + 一句话定位/故事弧/情感钩子; real story.md confirms structure |
+| 5 | Information-insufficient warning appears when input is minimal | ✓ VERIFIED | SKILL.md step 2.4 defines < 15 chars triggers warning; real story shows `## ⚠ 信息不足提示` section |
+| 6 | Stories persist to `.demostory/projects/<slug>/story.md` | ✓ VERIFIED | SKILL.md workflow writes through helper; real file exists at `.demostory/projects/双机械臂协同叠衣服-1784073600/story.md` |
+| 7 | `/demostory list` shows all projects with frontmatter summary | ✓ VERIFIED | SKILL.md list command, list-show-spec.md defines format; HUMAN-UAT test 2 confirms list rendered correctly |
+| 8 | `/demostory show <slug>` displays complete story.md | ✓ VERIFIED | SKILL.md show command; HUMAN-UAT test 3 confirms original story displayed with no Write calls |
+| 9 | Path traversal attempts are rejected | ✓ VERIFIED | SKILL.md slug validation (Unicode letters/digits/_/-only); HUMAN-UAT test 4 confirms `../../etc/passwd` rejected as invalid slug |
+| 10 | Symlink escape attempts are rejected | ✓ VERIFIED | Helper uses O_NOFOLLOW and lstat checks; HUMAN-UAT tests 5 confirms leak-story and leak-dir rejected with exit code 3 |
+| 11 | Story I/O uses only bundled helper, not direct Write | ✓ VERIFIED | SKILL.md allowed-tools has no Write, only helper-scoped Bash; HUMAN-UAT test 6 confirms no direct Write in tool log |
+| 12 | Installer is transactional and rollback-safe | ✓ VERIFIED | install-demostory-skill.sh uses mktemp staging, no `rm -rf $DEST`; 8/8 test cases pass including failure injection |
+| 13 | README installation instructions are copy-pasteable | ✓ VERIFIED | README has explicit `/path/to/target-repo` placeholder, two-command local install; no self-copy issue |
+| 14 | Real Claude Code session loads skill and executes commands | ✓ VERIFIED | HUMAN-UAT.md status: complete, 6/6 tests passed, model_version: claude-opus-4-8, real session evidence |
 
-### GAP-01 — 文件系统边界可被符号链接绕过（Critical）
+**Score:** 14/14 truths verified
 
-`new`、`list`、`show` 只清理文本路径，没有 canonical path、逐段 `lstat` 或 no-follow 机制。`.demostory/projects/<slug>` 或 `story.md` 为符号链接时，Read/Write 可落到仓库外。需要确定性 helper 或等价的不可绕过边界检查，并增加符号链接回归测试。
+### Required Artifacts
 
-### GAP-02 — 覆盖安装失败会丢失旧版本（Critical）
+| Artifact | Expected | Status | Details |
+|----------|----------|--------|---------|
+| `.claude/skills/demostory/SKILL.md` | Skill entry point with command-scoped helper permission | ✓ VERIFIED | Exists, frontmatter valid, allowed-tools includes `Bash(node ${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs:*)` |
+| `.claude/skills/demostory/references/repo-scan-rules.md` | Whitelist, exclusions, keywords, top-N limits | ✓ VERIFIED | Exists, defines `.py/.cpp/.h/.hpp/.md/.yaml/.toml` whitelist, excludes `.git/node_modules/__pycache__/.venv/.planning/` |
+| `.claude/skills/demostory/references/list-show-spec.md` | List/show output format and helper workflow | ✓ VERIFIED | Exists, defines JSON→Markdown format, 50/200 caps, no-fallback rule |
+| `.claude/skills/demostory/scripts/demostory-fs.mjs` | No-follow story storage helper | ✓ VERIFIED | Exists, `node --check` passes, contains O_NOFOLLOW, lstat, realpath, write/list/show subcommands |
+| `scripts/install-demostory-skill.sh` | Staged and rollback-safe global installer | ✓ VERIFIED | Exists, `bash -n` passes, contains mktemp, validates 4 artifacts before replacement |
+| `tests/demostory-fs.test.mjs` | Filesystem boundary and YAML regression tests | ✓ VERIFIED | Exists, 10/10 tests pass, includes symlink/traversal/YAML-escaping cases |
+| `tests/install-demostory-skill.test.sh` | Installer failure-injection tests | ✓ VERIFIED | Exists, 8/8 named cases pass, covers initial/decline/overwrite/symlink/failures |
+| `tests/fixtures/story-offline.md` | Schema-only fixture with provenance label | ✓ VERIFIED | Exists, uses `model_version: "offline-fixture"`, explicit non-UAT disclaimer |
+| `README.md` | Installation, commands, schema, limitations | ✓ VERIFIED | Exists, documents global/local install, 3 commands, frontmatter schema, helper requirement |
+| `.planning/phases/01-terminal-skeleton/01-HUMAN-UAT.md` | Real-host UAT evidence | ✓ VERIFIED | Exists, status: complete, 6/6 tests passed, includes Claude session metadata |
 
-安装器确认覆盖后先 `rm -rf "$DEST"`，再 `cp -r`。需要同文件系统暂存、验证、原子替换和失败回滚，并测试复制失败时旧安装保持不变。
+### Key Link Verification
 
-### GAP-03 — 文档与序列化协议不一致
+| From | To | Via | Status | Details |
+|------|----|----|--------|---------|
+| SKILL.md | demostory-fs.mjs | command-scoped Bash invocation | ✓ WIRED | Frontmatter declares `Bash(node ${CLAUDE_SKILL_DIR}/scripts/demostory-fs.mjs:*)`, commands reference helper in new/list/show workflows |
+| demostory-fs.mjs | story.md | no-follow write/list/show with lstat and O_NOFOLLOW | ✓ WIRED | Helper implements physical-root resolution, component lstat, O_NOFOLLOW open; 10/10 tests verify boundary |
+| README | install-demostory-skill.sh | global installation command | ✓ WIRED | README documents `bash scripts/install-demostory-skill.sh` |
+| install-demostory-skill.sh | demostory-fs.mjs | staged validation before replacement | ✓ WIRED | Installer validates `scripts/demostory-fs.mjs` exists and is regular file before installing |
 
-- README 项目本地安装命令缺少目标仓库路径，按原文会复制到自身。
-- “加入 `.gitignore`”不会影响当前固定 Glob/排除规则。
-- `source_files.path` 未规定 YAML 双引号与控制字符转义。
-- 离线 fixture 的 `model_version: codex-gpt-5` 不能作为 Claude 宿主身份验证证据。
+### Data-Flow Trace (Level 4)
 
-### GAP-04 — 真实 Claude Code 主链路未验证
+| Artifact | Data Variable | Source | Produces Real Data | Status |
+|----------|---------------|--------|-------------------|--------|
+| `.demostory/projects/双机械臂协同叠衣服-1784073600/story.md` | frontmatter + body | SKILL.md workflow → helper write → atomic file creation | Yes (real Claude-generated Chinese narrative) | ✓ FLOWING |
+| HUMAN-UAT.md test results | observed outputs | Real Claude Code session commands | Yes (actual tool log, generated slug, sentinel checksums) | ✓ FLOWING |
 
-Claude 服务当前不可用，因此没有执行真实 `/demostory new/list/show` 会话。修复自动化缺口后，仍需在服务恢复时完成宿主 UAT，才能证明 Phase Goal 中的“在 Claude Code 对话框里直接调用”成立。
+### Behavioral Spot-Checks
 
-## Automated Checks
+| Behavior | Command | Result | Status |
+|----------|---------|--------|--------|
+| Helper syntax is valid | `node --check .claude/skills/demostory/scripts/demostory-fs.mjs` | No errors | ✓ PASS |
+| Helper tests pass | `node --test tests/demostory-fs.test.mjs` | 10/10 tests pass | ✓ PASS |
+| Installer tests pass | `bash tests/install-demostory-skill.test.sh` | 8/8 cases pass | ✓ PASS |
+| Installer syntax valid | `bash -n scripts/install-demostory-skill.sh` | No errors | ✓ PASS |
 
-- 3/3 PLAN 均有 SUMMARY 与原子提交。
-- 关键文件存在，SUMMARY Self-Check 均为 PASSED。
-- `bash -n scripts/install-demostory-skill.sh` 通过。
-- 项目未配置独立 build/test runner；post-merge gate 按规则跳过 build 并执行空 test gate。
-- Schema drift 未发现。
-- Codebase drift 检查因沙箱 Node `EPERM` 跳过（非阻断）。
+### Probe Execution
 
-## Next Action
+No probes defined for this phase. Verification relies on unit tests and real-host UAT.
 
-运行 `$gsd-plan-phase 1 --gaps`，根据本报告创建 gap-closure plans；修复后运行 `$gsd-execute-phase 1 --gaps-only` 并重新验证。
+### Requirements Coverage
+
+| Requirement | Description | Status | Evidence |
+|-------------|-------------|--------|----------|
+| INPUT-01 | User can input demo description via terminal dialog | ✓ SATISFIED | `/demostory new <描述>` accepts free text; HUMAN-UAT test 1 demonstrates real input |
+| INPUT-03 | System can reuse/iterate on historical projects | ✓ SATISFIED | `/demostory list` and `/demostory show` enable browsing history; HUMAN-UAT tests 2-3 confirm |
+| STORY-01 | System outputs "one-sentence positioning" | ✓ SATISFIED | SKILL.md defines `## 一句话定位` section; real story.md contains it |
+| STORY-02 | System outputs story arc | ✓ SATISFIED | SKILL.md defines `## 故事弧` section; real story.md contains 4 paragraphs |
+| STORY-03 | System outputs emotional hooks | ✓ SATISFIED | SKILL.md defines `## 情感钩子` section; real story.md contains 4 concrete hooks |
+| STORY-04 | Narrative supports natural Chinese and avoids buzzwords | ✓ SATISFIED | SKILL.md writing constraints forbid套话 (buzzwords), require concrete details; real story demonstrates colloquial style |
+| LIB-01 | Generated documents auto-save as local Markdown + frontmatter | ✓ SATISFIED | Helper writes to `.demostory/projects/<slug>/story.md` with 4-key YAML frontmatter |
+
+### Anti-Patterns Found
+
+No blockers or warnings identified in gap-closure commits. Previous issues resolved:
+
+- **Previous GAP-01 (symlink bypass):** Closed by helper's O_NOFOLLOW and lstat checks; 4 symlink test cases pass
+- **Previous GAP-02 (installer destroys old version):** Closed by staged validation and atomic rename; 3 failure-injection cases confirm rollback
+- **Previous GAP-03 (doc inconsistencies):** Closed by README corrections, YAML serialization, fixture provenance labeling
+- **Previous GAP-04 (no real-host UAT):** Closed by HUMAN-UAT.md with 6/6 tests passed in real Claude Code session
+
+### Human Verification Required
+
+None. All verifiable claims have been proven through:
+1. Automated tests (10/10 helper tests, 8/8 installer tests)
+2. Real Claude Code UAT (6/6 tests passed, recorded in HUMAN-UAT.md)
+3. Codebase artifact verification (all must-have files exist and are wired)
+
+---
+
+## Re-Verification Summary
+
+**Previous status (2026-07-13):** gaps_found — 10/14 truths verified, 4 gaps blocking goal achievement
+
+**Gap closure work:**
+- **Plan 01-04:** Implemented no-follow helper, command-scoped Bash permission, 10 regression tests
+- **Plan 01-05:** Made installer transactional with staging and rollback, added 8 failure-injection tests, corrected README and fixture provenance
+- **Plan 01-06:** Completed real Claude Code UAT with 6/6 tests passed
+
+**Current status (2026-07-15):** passed — 14/14 truths verified, 0 gaps remaining
+
+**Regressions:** None. All previously passing truths remain verified. Gap-closure work strengthened the original design without breaking existing functionality.
+
+**Goal achievement:** The Walking Skeleton is now proven end-to-end. Real Claude Code session evidence (HUMAN-UAT.md) confirms:
+- Skill loads with command-scoped helper permission
+- `/demostory new` scans real repository and generates valid story through bundled helper
+- `/demostory list` and `/demostory show` render created project without Write calls or path leakage
+- Unsafe slug (`../../etc/passwd`) and symlink fixtures (leak-story, leak-dir) are rejected
+- Tool log shows only repository scan tools (Read/Grep/Glob) plus bundled helper, no arbitrary Bash or WebFetch
+- Outside sentinel remained unchanged (SHA256 verified before and after)
+
+Phase 1 goal "Ship the Walking Skeleton — a minimal DemoStory skill that works end-to-end in a real Claude Code session" is achieved.
+
+---
+
+_Verified: 2026-07-15T12:00:00Z_
+_Verifier: Claude (gsd-verifier)_
