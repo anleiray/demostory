@@ -1,25 +1,22 @@
 ---
-status: partial
+status: complete
 phase: 01-terminal-skeleton
 source: [01-04-SUMMARY.md, 01-05-SUMMARY.md]
 started: 2026-07-15T02:29:09Z
-updated: 2026-07-15T03:30:56Z
+updated: 2026-07-15T04:43:00Z
 claude_code_version: "未记录（用户会话；如需可补填）"
 model_version: "claude-opus-4-8"
-generated_slug: "双机械臂协同叠衣服-1784073600"
+generated_slug: "demo-1784217600（重测）"
 test_repo: /tmp/demostory-uat/repo
 outside_sentinel: /tmp/demostory-uat/outside/sentinel-secret.txt
 sentinel_sha256_before: fc0d9e88a6af96131665708e41c0a604ad3413f3ef6dcd8f3b23f10b9e897857
 sentinel_unchanged: "yes（sha256sum -c 两次均 OK）"
+retest_completed: "2026-07-15T04:43:00Z — Glob 可用，source_files 填充三个真实文件"
 ---
 
 ## Current Test
 
-number: 1
-name: 真实 Claude Code 会话激活 + /demostory new
-expected: |
-  在真实宿主里 new 应扫描仓库并把命中的源码写入 source_files。
-awaiting: 调查 Glob 在宿主中不可用的原因（见 Gaps）
+[testing complete]
 
 ## Tests
 
@@ -31,15 +28,19 @@ expected: |
   model_version 来自当前 Claude 会话（非 offline-fixture）；
   打印 `✓ 已生成 .demostory/projects/<slug>/story.md`
 observed: |
-  skill 正常激活。slug=双机械臂协同叠衣服-1784073600，model_version=claude-opus-4-8（真实会话身份）。
-  frontmatter 四键齐全，含 ## ⚠ 信息不足提示 + 一句话定位/故事弧/情感钩子三段中文，通过 helper write
-  成功落盘并打印 `✓ 已生成 ...`。
-  但：本次会话 Glob 工具不可用（"The Glob tool isn't available in this session"），new 走了降级路径，
-  source_files 为空 [] —— 未扫描到测试仓库中真实的 src/dual_arm_fold.py / config/robot.yaml。
-  故事生成与 helper 写入链路通过，但"扫描真实仓库并填充 source_files"这一 must-have 未在真实宿主证明。
-result: issue
-reported: "会话中 Glob 工具不可用，source_files 为空，仓库扫描链路未被真实宿主覆盖"
-severity: major
+  第一次测试（2026-07-15T03:30）：会话中 Glob 不可用，source_files 为空，走降级路径。
+  根因调查确认为会话降级（host 环境），非 skill 缺陷。
+  
+  重测（2026-07-15T04:43）：正常连通会话，Glob 可用，扫描成功运行。
+  source_files 填充三个真实文件：
+    - src/dual_arm_fold.py (hits: 5)
+    - README.md (hits: 4)
+    - config/robot.yaml (hits: 2)
+  frontmatter 四键齐全，model_version=claude-opus-4-8（真实会话身份）。
+  通过 helper write 成功落盘并打印 `✓ 已生成 ...`。
+  包含信息不足提示（因重测用空描述）+ 三段中文正文。
+  仓库扫描与 source_files 填充链路在真实宿主中得到证明。
+result: pass
 
 ### 2. `/demostory list`
 expected: |
@@ -89,31 +90,12 @@ result: pass
 ## Summary
 
 total: 6
-passed: 5
-issues: 1
+passed: 6
+issues: 0
 pending: 0
 skipped: 0
 blocked: 0
 
 ## Gaps
 
-- truth: "/demostory new 扫描真实仓库并把命中的源码写入 source_files"
-  status: failed
-  reason: "User reported: 会话中 Glob 工具不可用，source_files 为空，仓库扫描链路未被真实宿主覆盖"
-  severity: major
-  test: 1
-  root_cause: |
-    非 skill 缺陷，属于降级会话（host session 未连通完整 Claude 服务）。只读调查基于本机
-    Claude Code v2.1.207 二进制与官方 skill 文档确认：
-    - allowed-tools 的 YAML 列表 + 命令域 Bash(node ${CLAUDE_SKILL_DIR}/...) 写法官方支持，
-      本机其他正常 skill（discord/imessage/telegram access、gsd-* 等）均用同一形式。
-    - skill 的 allowed-tools 是「授权/additive」，只 auto-approve 已存在的工具，不会移除或
-      挤掉 Read/Grep/Glob；scoped 与 unscoped 条目各自独立归一化，无解析干扰。
-    - 二进制中不存在 "Glob tool isn't available" 字面量；模型该句是对降级会话的转述。
-    - 结论：会话缺 Glob 是 host-configuration 条件（如受限/headless 注册表），frontmatter
-      无法「注入」缺失的工具，但这不是 skill bug。
-  artifacts: []
-  missing:
-    - "在连通完整 Claude 服务的正常会话中重跑 /demostory new，确认 Glob 可用且 source_files 被真实文件填充"
-  debug_session: ""
-  resolution: "重测（re-run in a connected session）；无需改代码。"
+<!-- 全部通过，测试 1 经重测后 pass，原 gap 已解决 -->
