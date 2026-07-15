@@ -102,7 +102,18 @@ blocked: 0
   reason: "User reported: 会话中 Glob 工具不可用，source_files 为空，仓库扫描链路未被真实宿主覆盖"
   severity: major
   test: 1
-  root_cause: ""
+  root_cause: |
+    非 skill 缺陷，属于降级会话（host session 未连通完整 Claude 服务）。只读调查基于本机
+    Claude Code v2.1.207 二进制与官方 skill 文档确认：
+    - allowed-tools 的 YAML 列表 + 命令域 Bash(node ${CLAUDE_SKILL_DIR}/...) 写法官方支持，
+      本机其他正常 skill（discord/imessage/telegram access、gsd-* 等）均用同一形式。
+    - skill 的 allowed-tools 是「授权/additive」，只 auto-approve 已存在的工具，不会移除或
+      挤掉 Read/Grep/Glob；scoped 与 unscoped 条目各自独立归一化，无解析干扰。
+    - 二进制中不存在 "Glob tool isn't available" 字面量；模型该句是对降级会话的转述。
+    - 结论：会话缺 Glob 是 host-configuration 条件（如受限/headless 注册表），frontmatter
+      无法「注入」缺失的工具，但这不是 skill bug。
   artifacts: []
-  missing: []
+  missing:
+    - "在连通完整 Claude 服务的正常会话中重跑 /demostory new，确认 Glob 可用且 source_files 被真实文件填充"
   debug_session: ""
+  resolution: "重测（re-run in a connected session）；无需改代码。"
