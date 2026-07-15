@@ -1,1 +1,21 @@
+# 生成的故事库（用户自己的项目数据）
 .demostory/
+
+# 开发过程文档（不对外发布）
+.planning/
+
+# 临时文件和工具产物
+.claude/worktrees/
+*.swp
+*.swo
+*~
+.DS_Store
+node_modules/
+
+# 私钥和敏感配置
+*-key.sh
+*.pem
+*.key
+.env
+.env.local
+
