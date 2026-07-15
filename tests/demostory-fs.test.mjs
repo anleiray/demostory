@@ -142,20 +142,34 @@ test('write creates a story; list and show return the stored project', async (t)
   assert.equal(show.stdout, contents);
 });
 
-test('write refuses to overwrite an existing story', async (t) => {
+test('duplicate slug auto-increments and never overwrites the original', async (t) => {
   const repository = await makeRepository(t);
   const first = await runHelper(repository, ['write', '--slug', 'duplicate'], payload());
   assert.equal(first.code, 0, first.stderr);
+  assert.equal(JSON.parse(first.stdout).slug, 'duplicate');
   const before = await readFile(storyPath(repository, 'duplicate'), 'utf8');
 
-  const duplicate = await runHelper(
+  const second = await runHelper(
     repository,
     ['write', '--slug', 'duplicate'],
     payload({ demo_name: 'replacement' }),
   );
-  assert.equal(duplicate.code, 2);
-  assert.match(duplicate.stderr, /already exists/u);
+  assert.equal(second.code, 0, second.stderr);
+  assert.deepEqual(JSON.parse(second.stdout), {
+    slug: 'duplicate-2',
+    path: '.demostory/projects/duplicate-2/story.md',
+  });
+  // Original is untouched.
   assert.equal(await readFile(storyPath(repository, 'duplicate'), 'utf8'), before);
+  assert.match(await readFile(storyPath(repository, 'duplicate-2'), 'utf8'), /"replacement"/u);
+
+  const third = await runHelper(
+    repository,
+    ['write', '--slug', 'duplicate'],
+    payload({ demo_name: 'third' }),
+  );
+  assert.equal(third.code, 0, third.stderr);
+  assert.equal(JSON.parse(third.stdout).slug, 'duplicate-3');
 });
 
 test('slug traversal, absolute, empty, and control-character inputs are rejected', async (t) => {

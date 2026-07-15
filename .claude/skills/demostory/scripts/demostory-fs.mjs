@@ -255,8 +255,23 @@ async function openNoFollow(file, flags = constants.O_RDONLY) {
   return handle;
 }
 
-async function commandWrite(slug) {
+const MAX_SLUG_SUFFIX = 1000;
+
+// Never overwrite: if the requested slug is taken, pick the next free
+// `<slug>-<n>` (n starts at 2) so names stay clean without timestamps.
+async function resolveAvailableSlug(storageRoot, slug) {
+  for (let n = 1; n <= MAX_SLUG_SUFFIX; n += 1) {
+    const candidate = n === 1 ? slug : `${slug}-${n}`;
+    validateSlug(candidate);
+    const candidateStory = path.join(storageRoot, candidate, 'story.md');
+    if (!(await lstatOrNull(candidateStory))) return candidate;
+  }
+  fail(`too many projects named ${slug}: exhausted ${MAX_SLUG_SUFFIX} suffixes`, EXIT.INVALID_INPUT);
+}
+
+async function commandWrite(requestedSlug) {
   const { storageRoot } = await storageContext({ create: true });
+  const slug = await resolveAvailableSlug(storageRoot, requestedSlug);
   const projectDir = path.join(storageRoot, slug);
   assertInside(storageRoot, projectDir);
   await ensureDirectoryNoFollow(projectDir, storageRoot);
